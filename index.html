@@ -120,29 +120,29 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.82rem;
-      table-layout: auto;
+      table-layout: fixed;
     }
 
-      thead {
-        z-index: 10;
+    thead {
+      z-index: 10;
     }
 
-      th {
-        position: sticky;
-        top: 0;
-        background: #161922;
-        box-shadow: 0 1px 0 var(--border);
-        z-index: 10;
-        padding: 0.75rem 0.85rem;
-        font-weight: 600;
-        color: #d1d5db;
-        border-bottom: 1px solid var(--border);
-        text-transform: uppercase;
-        font-size: 0.72rem;
-        letter-spacing: 0.5px;
-        white-space: nowrap;
-        text-align: center;
-        user-select: none;
+    th {
+      position: sticky;
+      top: 0;
+      background: #161922;
+      box-shadow: 0 1px 0 var(--border);
+      z-index: 10;
+      padding: 0.75rem 0.85rem;
+      font-weight: 600;
+      color: #d1d5db;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      text-align: center;
+      user-select: none;
     }
 
     /* Sortable Header Styling */
@@ -176,6 +176,8 @@
       color: #e5e7eb;
       vertical-align: middle;
       text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     tbody tr:hover {
@@ -184,17 +186,20 @@
 
     /* Column Widths & Alignments */
     .col-logo {
-      width: 50px;
+      width: 70px;
+      min-width: 50px;
       padding: 0.4rem 0.5rem;
     }
 
     .col-name {
-      width: max-content;
+      width: 200px;
+      min-width: 120px;
       white-space: nowrap;
     }
 
     .col-country {
-      width: 120px;
+      width: 140px;
+      min-width: 90px;
       white-space: nowrap;
     }
 
@@ -208,8 +213,8 @@
     }
 
     .col-desc {
-      min-width: 320px;
-      max-width: 480px;
+      width: 360px;
+      min-width: 160px;
       white-space: normal;
       line-height: 1.4;
       color: #cbd5e1;
@@ -218,31 +223,78 @@
 
     /* Centered website icon with separation */
     .col-web {
-      width: 80px;
-      min-width: 80px;
+      width: 100px;
+      min-width: 70px;
       padding-right: 1.5rem;
       white-space: nowrap;
     }
 
     .col-emp {
-      width: 120px;
+      width: 140px;
+      min-width: 90px;
       white-space: nowrap;
       padding-left: 0.75rem;
     }
 
     .col-year {
-      width: 90px;
+      width: 110px;
+      min-width: 80px;
       white-space: nowrap;
     }
 
     .col-rev {
-      width: auto;
-      min-width: 130px;
+      width: 150px;
+      min-width: 110px;
       white-space: nowrap;
     }
 
     .col-misc {
+      width: 180px;
+      min-width: 100px;
       white-space: nowrap;
+    }
+
+    /* Drag handles sit on the right edge of each header. */
+    th {
+      position: sticky;
+    }
+
+    .column-resizer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 8px;
+      height: 100%;
+      cursor: col-resize;
+      touch-action: none;
+      z-index: 11;
+    }
+
+    .column-resizer::after {
+      content: "";
+      position: absolute;
+      top: 25%;
+      bottom: 25%;
+      left: 3px;
+      width: 2px;
+      border-radius: 2px;
+      background: transparent;
+    }
+
+    th:hover .column-resizer::after,
+    .column-resizer:focus-visible::after,
+    .column-resizer.is-resizing::after {
+      background: var(--accent);
+    }
+
+    .column-resizer:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    body.is-resizing-column {
+      cursor: col-resize;
+      user-select: none;
     }
 
     .logo-cell {
@@ -414,7 +466,7 @@
     </div>
 
     <div class="table-container" id="table-container">
-      <table>
+      <table id="company-table">
         <thead>
           <tr>
             <th class="col-logo">Logo</th>
@@ -456,6 +508,8 @@
   <script>
     const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1R8aekz9Tx803PiGKX9AjB_z8qUD19_JU/gviz/tq?tqx=out:json&sheet=Dataset&gid=1224566365';
     const ROWS_PER_PAGE = 1000;
+    const COLUMN_WIDTHS_KEY = 'bizgrid-column-widths-v1';
+    const MIN_COLUMN_WIDTH = 50;
 
     // Custom Rank Mappings
     const EMPLOYEE_RANKS = {
@@ -495,6 +549,97 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+    function fetchColumnWidths() {
+      try {
+        const widths = JSON.parse(localStorage.getItem(COLUMN_WIDTHS_KEY) || '{}');
+        return widths && typeof widths === 'object' && !Array.isArray(widths) ? widths : {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function saveColumnWidth(columnIndex, width) {
+      const widths = fetchColumnWidths();
+      widths[columnIndex] = Math.round(width);
+      try {
+        localStorage.setItem(COLUMN_WIDTHS_KEY, JSON.stringify(widths));
+      } catch (error) {
+        // Resizing continues to work for this session if storage is unavailable.
+      }
+    }
+
+    function applySavedColumnWidths() {
+      const table = document.getElementById('company-table');
+      const widths = fetchColumnWidths();
+      table.querySelectorAll('thead th').forEach((header, index) => {
+        const width = Number(widths[index]);
+        if (Number.isFinite(width) && width >= MIN_COLUMN_WIDTH) {
+          header.style.width = `${width}px`;
+        }
+      });
+    }
+
+    function initializeColumnResizing() {
+      const table = document.getElementById('company-table');
+      const headers = Array.from(table.querySelectorAll('thead th'));
+
+      headers.forEach((header, columnIndex) => {
+        header.style.position = 'sticky';
+        const handle = document.createElement('span');
+        handle.className = 'column-resizer';
+        handle.tabIndex = 0;
+        handle.setAttribute('role', 'separator');
+        handle.setAttribute('aria-orientation', 'vertical');
+        handle.setAttribute('aria-label', `Resize ${header.textContent.trim()} column`);
+        handle.title = 'Drag to resize column';
+        header.appendChild(handle);
+
+        handle.addEventListener('pointerdown', event => {
+          if (event.button !== 0) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const startX = event.clientX;
+          const startWidth = header.getBoundingClientRect().width;
+          handle.classList.add('is-resizing');
+          document.body.classList.add('is-resizing-column');
+          handle.setPointerCapture(event.pointerId);
+
+          const onPointerMove = moveEvent => {
+            const width = Math.max(MIN_COLUMN_WIDTH, startWidth + moveEvent.clientX - startX);
+            header.style.width = `${width}px`;
+            handle.setAttribute('aria-valuenow', String(Math.round(width)));
+          };
+
+          const finishResize = () => {
+            const width = header.getBoundingClientRect().width;
+            saveColumnWidth(columnIndex, width);
+            handle.classList.remove('is-resizing');
+            document.body.classList.remove('is-resizing-column');
+            handle.removeEventListener('pointermove', onPointerMove);
+            handle.removeEventListener('pointerup', finishResize);
+            handle.removeEventListener('pointercancel', finishResize);
+          };
+
+          handle.addEventListener('pointermove', onPointerMove);
+          handle.addEventListener('pointerup', finishResize);
+          handle.addEventListener('pointercancel', finishResize);
+        });
+
+        handle.addEventListener('keydown', event => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          event.preventDefault();
+          event.stopPropagation();
+          const delta = event.key === 'ArrowRight' ? 10 : -10;
+          const width = Math.max(MIN_COLUMN_WIDTH, header.getBoundingClientRect().width + delta);
+          header.style.width = `${width}px`;
+          saveColumnWidth(columnIndex, width);
+          handle.setAttribute('aria-valuenow', String(Math.round(width)));
+        });
+      });
+
+      applySavedColumnWidths();
     }
 
     async function fetchDataset() {
@@ -750,6 +895,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
+      initializeColumnResizing();
       document.getElementById('search-input').addEventListener('input', applyFiltersAndSort);
 
       allCompanies = await fetchDataset();
