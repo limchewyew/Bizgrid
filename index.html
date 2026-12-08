@@ -4,763 +4,101 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bizgrid Directory</title>
-
   <style>
-    :root {
-      --bg: #0f1117;
-      --surface: #1a1d26;
-      --border: #2a2e3d;
-      --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --accent: #3b82f6;
-      --row-hover: #222634;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    header {
-      padding: 0.85rem 1.5rem;
-      border-bottom: 1px solid var(--border);
-      background: rgba(15, 17, 23, 0.95);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      flex-shrink: 0;
-    }
-
-    .brand {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .controls {
-      display: flex;
-      gap: 1rem;
-      align-items: center;
-      flex: 1;
-      max-width: 500px;
-    }
-
-    .search-bar {
-      flex: 1;
-      padding: 0.55rem 0.9rem;
-      background: #232733;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: #fff;
-      font-size: 0.85rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .search-bar:focus {
-      border-color: var(--accent);
-    }
-
-    .record-count {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    main {
-      flex: 1;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-
-    #loading-state {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100%;
-      color: var(--text-muted);
-    }
-
-    .spinner {
-      width: 32px;
-      height: 32px;
-      border: 3px solid var(--border);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin-bottom: 0.75rem;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .table-container {
-      flex: 1;
-      overflow: auto;
-      display: none;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.82rem;
-      table-layout: auto;
-    }
-
-      thead {
-        z-index: 10;
-    }
-
-      th {
-        position: sticky;
-        top: 0;
-        background: #161922;
-        box-shadow: 0 1px 0 var(--border);
-        z-index: 10;
-        padding: 0.75rem 0.85rem;
-        font-weight: 600;
-        color: #d1d5db;
-        border-bottom: 1px solid var(--border);
-        text-transform: uppercase;
-        font-size: 0.72rem;
-        letter-spacing: 0.5px;
-        white-space: nowrap;
-        text-align: center;
-        user-select: none;
-    }
-
-    /* Sortable Header Styling */
-    th.sortable {
-      cursor: pointer;
-      transition: color 0.15s, background-color 0.15s;
-    }
-
-    th.sortable:hover {
-      background-color: #232733;
-      color: var(--accent);
-    }
-
-    th.sort-active {
-      color: var(--accent);
-    }
-
-    .sort-icon {
-      margin-left: 4px;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    th.sort-active .sort-icon {
-      color: var(--accent);
-    }
-
-    td {
-      padding: 0.65rem 0.85rem;
-      border-bottom: 1px solid #1f2330;
-      color: #e5e7eb;
-      vertical-align: middle;
-      text-align: center;
-    }
-
-    tbody tr:hover {
-      background-color: var(--row-hover);
-    }
-
-    /* Column Widths & Alignments */
-    .col-logo {
-      width: 50px;
-      padding: 0.4rem 0.5rem;
-    }
-
-    .col-name {
-      width: max-content;
-      white-space: nowrap;
-    }
-
-    .col-country {
-      width: 120px;
-      white-space: nowrap;
-    }
-
-    /* Description centered header, left-aligned body text */
-    th.col-desc {
-      text-align: center;
-    }
-
-    td.col-desc {
-      text-align: left;
-    }
-
-    .col-desc {
-      min-width: 320px;
-      max-width: 480px;
-      white-space: normal;
-      line-height: 1.4;
-      color: #cbd5e1;
-      word-break: break-word;
-    }
-
-    /* Centered website icon with separation */
-    .col-web {
-      width: 80px;
-      min-width: 80px;
-      padding-right: 1.5rem;
-      white-space: nowrap;
-    }
-
-    .col-emp {
-      width: 120px;
-      white-space: nowrap;
-      padding-left: 0.75rem;
-    }
-
-    .col-year {
-      width: 90px;
-      white-space: nowrap;
-    }
-
-    .col-rev {
-      width: auto;
-      min-width: 130px;
-      white-space: nowrap;
-    }
-
-    .col-misc {
-      white-space: nowrap;
-    }
-
-    .logo-cell {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      overflow: visible;
-    }
-
-    .table-logo {
-      width: 26px;
-      height: 26px;
-      object-fit: contain;
-      background: #fff;
-      border-radius: 4px;
-      padding: 2px;
-      display: inline-block;
-      vertical-align: middle;
-    }
-
-    .logo-fallback {
-      width: 26px;
-      height: 26px;
-      line-height: 26px;
-      text-align: center;
-      background: #2a2e3d;
-      border-radius: 4px;
-      font-weight: 600;
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      display: inline-block;
-      vertical-align: middle;
-    }
-
-    .logo-tooltip {
-      position: absolute;
-      left: calc(100% + 12px);
-      top: 50%;
-      transform: translateY(-50%) scale(0.96);
-      width: 150px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.15s ease, transform 0.15s ease;
-      background: rgba(17, 24, 39, 0.96);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
-      z-index: 30;
-    }
-
-    .logo-tooltip::before {
-      content: "";
-      position: absolute;
-      left: -6px;
-      top: 50%;
-      transform: translateY(-50%) rotate(45deg);
-      width: 10px;
-      height: 10px;
-      background: rgba(17, 24, 39, 0.96);
-      border-left: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .logo-cell:hover .logo-tooltip,
-    .logo-cell:focus-within .logo-tooltip {
-      opacity: 1;
-      transform: translateY(-50%) scale(1);
-    }
-
-    .logo-tooltip img {
-      display: block;
-      width: 100%;
-      max-height: 160px;
-      object-fit: contain;
-      background: #fff;
-      border-radius: 6px;
-    }
-
-    .web-icon-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      background: #232733;
-      border: 1px solid var(--border);
-      color: var(--accent);
-      text-decoration: none;
-      transition: all 0.15s ease;
-      margin: 0 auto;
-    }
-
-    .web-icon-link:hover {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .web-icon-link svg {
-      width: 14px;
-      height: 14px;
-      stroke: currentColor;
-    }
-
-    .pill {
-      display: inline-block;
-      background: #232733;
-      border: 1px solid #333849;
-      padding: 0.15rem 0.45rem;
-      border-radius: 4px;
-      font-size: 0.75rem;
-    }
-
-    /* Footer Pagination */
-    footer {
-      padding: 0.65rem 1.5rem;
-      background: #161922;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-shrink: 0;
-      font-size: 0.85rem;
-    }
-
-    .pagination-actions {
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-    }
-
-    .page-btn {
-      background: #232733;
-      color: #fff;
-      border: 1px solid var(--border);
-      padding: 0.35rem 0.8rem;
-      border-radius: 5px;
-      cursor: pointer;
-      font-size: 0.8rem;
-    }
-
-    .page-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .page-btn:hover:not(:disabled) {
-      background: var(--accent);
-    }
+    :root{--bg:#0f1117;--surface:#1a1d26;--border:#2a2e3d;--text:#f3f4f6;--muted:#9ca3af;--accent:#3b82f6;--hover:#222634}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+    body{background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+    header{padding:.85rem 1.5rem;border-bottom:1px solid var(--border);background:rgba(15,17,23,.96);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-shrink:0;position:relative;z-index:20}
+    .brand{font-size:1.25rem;font-weight:700;color:#fff;white-space:nowrap}
+    .controls{display:flex;gap:.75rem;align-items:center;flex:1;max-width:760px;position:relative}
+    .filter-wrap{position:relative;flex:0 0 auto}
+    .filter-button{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem .85rem;background:#232733;border:1px solid var(--border);border-radius:6px;color:#fff;font-size:.85rem;cursor:pointer;white-space:nowrap}
+    .filter-button:hover,.filter-button[aria-expanded=true]{background:#2c3241;border-color:#53617c}
+    .filter-button svg{width:16px;height:16px;stroke:currentColor}
+    .filter-badge{display:none;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:10px;background:var(--accent);font-size:.7rem}
+    .filter-badge:not(:empty){display:inline-flex}
+    .filter-panel{position:absolute;top:calc(100% + 10px);left:0;width:min(620px,calc(100vw - 32px));padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:9px;box-shadow:0 16px 38px #0009;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;z-index:50}
+    .filter-panel[hidden]{display:none}
+    .filter-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding-bottom:.65rem;border-bottom:1px solid var(--border)}
+    .filter-heading strong{font-size:.95rem}
+    .filter-heading button,.clear-filters{background:none;border:0;color:var(--muted);cursor:pointer}
+    .filter-heading button{font-size:1.4rem;line-height:1}
+    .filter-field{display:grid;gap:.35rem;color:var(--muted);font-size:.76rem}
+    .filter-field select{width:100%;padding:.55rem .6rem;color:var(--text);background:#11141c;border:1px solid var(--border);border-radius:5px;font-size:.82rem}
+    .clear-filters{grid-column:1/-1;justify-self:start;color:#93c5fd;font-size:.82rem;padding:.25rem 0}
+    .clear-filters:hover{text-decoration:underline}
+    .search-bar{flex:1;min-width:100px;padding:.7rem .9rem;background:#232733;border:1px solid var(--border);border-radius:6px;color:#fff;font-size:.9rem;outline:none}
+    .search-bar:focus,.filter-field select:focus-visible,.filter-button:focus-visible{border-color:var(--accent);outline:2px solid #3b82f655;outline-offset:1px}
+    .record-count{font-size:.85rem;color:var(--muted);white-space:nowrap}
+    main{flex:1;overflow:hidden;display:flex;flex-direction:column;position:relative}
+    #loading-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted)}
+    .spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:.75rem}@keyframes spin{to{transform:rotate(360deg)}}
+    .table-container{flex:1;overflow:auto;display:none}
+    table{width:100%;border-collapse:collapse;font-size:.82rem;table-layout:auto}
+    th{position:sticky;top:0;background:#161922;box-shadow:0 1px 0 var(--border);z-index:10;padding:.75rem .85rem;font-weight:600;color:#d1d5db;border-bottom:1px solid var(--border);text-transform:uppercase;font-size:.72rem;letter-spacing:.5px;white-space:nowrap;text-align:center;user-select:none}
+    th.sortable{cursor:pointer}th.sortable:hover{background:#232733;color:var(--accent)}th.sort-active{color:var(--accent)}.sort-icon{margin-left:4px;color:var(--muted)}
+    td{padding:.65rem .85rem;border-bottom:1px solid #1f2330;color:#e5e7eb;vertical-align:middle;text-align:center}tbody tr:hover{background:var(--hover)}
+    .col-logo{width:50px;padding:.4rem .5rem}.col-name{white-space:nowrap}.col-country{width:120px;white-space:nowrap}.col-desc{min-width:320px;max-width:480px;white-space:normal;line-height:1.4;color:#cbd5e1;text-align:left;word-break:break-word}.col-web{width:80px;white-space:nowrap}.col-emp{width:120px;white-space:nowrap}.col-year{width:90px;white-space:nowrap}.col-rev{min-width:130px;white-space:nowrap}.col-misc{white-space:nowrap}
+    .table-logo,.logo-fallback{width:26px;height:26px;object-fit:contain;background:#fff;border-radius:4px;padding:2px;vertical-align:middle}.logo-fallback{display:inline-grid;place-items:center;background:#2a2e3d;color:var(--muted);font-weight:600}
+    .logo-cell{position:relative;display:inline-flex;align-items:center;justify-content:center}.logo-tooltip{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%) scale(.96);width:150px;opacity:0;pointer-events:none;transition:.15s;background:#111827;border:1px solid var(--border);border-radius:10px;padding:8px;box-shadow:0 12px 28px #0006;z-index:30}.logo-cell:hover .logo-tooltip,.logo-cell:focus-within .logo-tooltip{opacity:1;transform:translateY(-50%) scale(1)}.logo-tooltip img{display:block;width:100%;height:130px;object-fit:contain;background:#fff;border-radius:6px}
+    .web-icon-link{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:6px;background:#232733;border:1px solid var(--border);color:var(--accent);text-decoration:none}.web-icon-link:hover{background:var(--accent);color:#fff}.web-icon-link svg{width:14px;height:14px;stroke:currentColor}.pill{display:inline-block;background:#232733;border:1px solid #333849;padding:.15rem .45rem;border-radius:4px;font-size:.75rem}
+    footer{padding:.65rem 1.5rem;background:#161922;border-top:1px solid var(--border);display:none;justify-content:space-between;align-items:center;flex-shrink:0;font-size:.85rem}.pagination-actions{display:flex;gap:.5rem;align-items:center}.page-btn{background:#232733;color:#fff;border:1px solid var(--border);padding:.35rem .8rem;border-radius:5px;cursor:pointer;font-size:.8rem}.page-btn:disabled{opacity:.4;cursor:not-allowed}.page-btn:hover:not(:disabled){background:var(--accent)}
+    @media(max-width:700px){header{padding:.7rem .8rem;align-items:flex-start;flex-direction:column;gap:.65rem}.controls{width:100%;gap:.45rem}.record-count{font-size:.74rem}.filter-button{padding:.55rem .65rem}.filter-panel{grid-template-columns:repeat(2,minmax(0,1fr));max-height:70vh;overflow:auto}.search-bar{font-size:.82rem}footer{padding:.65rem .8rem}}
+    @media(max-width:390px){.record-count{display:none}.filter-panel{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-
   <header>
     <div class="brand">Bizgrid</div>
     <div class="controls">
+      <div class="filter-wrap" id="filter-wrap">
+        <button type="button" class="filter-button" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg>
+          Filters <span class="filter-badge" id="filter-badge"></span>
+        </button>
+        <div class="filter-panel" id="filter-panel" hidden>
+          <div class="filter-heading"><strong>Filter companies</strong><button type="button" id="filter-close" aria-label="Close filters">×</button></div>
+          <label class="filter-field">Country<select id="filter-country"><option value="">All countries</option></select></label>
+          <label class="filter-field">Number of employees<select id="filter-employees"><option value="">Any number</option></select></label>
+          <label class="filter-field">Revenue<select id="filter-revenue"><option value="">Any revenue</option></select></label>
+          <label class="filter-field">Founded year<select id="filter-founded"><option value="">Any year</option></select></label>
+          <label class="filter-field">Activity<select id="filter-activity"><option value="">Any activity</option></select></label>
+          <button type="button" class="clear-filters" id="clear-filters">Clear all filters</button>
+        </div>
+      </div>
       <input type="text" id="search-input" class="search-bar" placeholder="Search companies, countries, industries..." />
       <span class="record-count" id="record-count">0 records</span>
     </div>
   </header>
-
   <main>
-    <div id="loading-state">
-      <div class="spinner"></div>
-      <p>Loading records from Dataset...</p>
-    </div>
-
-    <div class="table-container" id="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th class="col-logo">Logo</th>
-            <th class="col-name sortable" onclick="toggleSort('Company Name')">
-              Company Name <span class="sort-icon" id="sort-name">↕</span>
-            </th>
-            <th class="col-country">Country</th>
-            <th class="col-desc">Description</th>
-            <th class="col-web">Website</th>
-            <th class="col-emp sortable" onclick="toggleSort('Number of employees')">
-              Employees <span class="sort-icon" id="sort-emp">↕</span>
-            </th>
-            <th class="col-year sortable" onclick="toggleSort('Founded year')">
-              Founded <span class="sort-icon" id="sort-year">↕</span>
-            </th>
-            <th class="col-rev sortable" onclick="toggleSort('Revenue range')">
-              Revenue <span class="sort-icon" id="sort-rev">↕</span>
-            </th>
-            <th class="col-misc">Activity</th>
-            <th class="col-misc">Sub-industry</th>
-            <th class="col-misc">Industry</th>
-            <th class="col-misc">Sector</th>
-            <th class="col-misc">Region</th>
-          </tr>
-        </thead>
-        <tbody id="table-body"></tbody>
-      </table>
-    </div>
+    <div id="loading-state"><div class="spinner"></div><p>Loading records from Dataset...</p></div>
+    <div class="table-container" id="table-container"><table><thead><tr>
+      <th class="col-logo">Logo</th><th class="col-name sortable" data-sort="Company Name">Company Name <span class="sort-icon" id="sort-name">↕</span></th><th class="col-country">Country</th><th class="col-desc">Description</th><th class="col-web">Website</th><th class="col-emp sortable" data-sort="Number of employees">Employees <span class="sort-icon" id="sort-emp">↕</span></th><th class="col-year sortable" data-sort="Founded year">Founded <span class="sort-icon" id="sort-year">↕</span></th><th class="col-rev sortable" data-sort="Revenue range">Revenue <span class="sort-icon" id="sort-rev">↕</span></th><th class="col-misc">Activity</th><th class="col-misc">Sub-industry</th><th class="col-misc">Industry</th><th class="col-misc">Sector</th><th class="col-misc">Region</th>
+    </tr></thead><tbody id="table-body"></tbody></table></div>
   </main>
-
-  <footer id="table-footer" style="display: none;">
-    <span id="page-info" style="color: var(--text-muted);">Page 1 of 1</span>
-    <div class="pagination-actions">
-      <button class="page-btn" id="prev-btn" onclick="goToPage(currentPage - 1)">Previous</button>
-      <button class="page-btn" id="next-btn" onclick="goToPage(currentPage + 1)">Next</button>
-    </div>
-  </footer>
-
+  <footer id="table-footer"><span id="page-info" style="color:var(--muted)">Page 1 of 1</span><div class="pagination-actions"><button class="page-btn" id="prev-btn">Previous</button><button class="page-btn" id="next-btn">Next</button></div></footer>
   <script>
-    const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1R8aekz9Tx803PiGKX9AjB_z8qUD19_JU/gviz/tq?tqx=out:json&sheet=Dataset&gid=1224566365';
-    const ROWS_PER_PAGE = 1000;
-
-    // Custom Rank Mappings
-    const EMPLOYEE_RANKS = {
-      '1-10': 1,
-      '11-50': 2,
-      '51-100': 3,
-      '101-250': 4,
-      '251-500': 5,
-      '501-1000': 6,
-      '1001-5000': 7,
-      '5001-10000': 8,
-      '10001+': 9
-    };
-
-    const REVENUE_RANKS = {
-      'less than $1m': 1,
-      '$1m to $10m': 2,
-      '$10m to $50m': 3,
-      '$50m to $100m': 4,
-      '$100m to $500m': 5,
-      '$500m to $1b': 6,
-      '$1b to $10b': 7,
-      '$10b to $50b': 8,
-      '$50b+': 9
-    };
-
-    let allCompanies = [];
-    let filteredCompanies = [];
-    let currentPage = 1;
-    let currentSortColumn = null;
-    let currentSortOrder = 'none'; // 'asc', 'desc', or 'none'
-
-    function escapeHtml(value = '') {
-      return value.toString()
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    async function fetchDataset() {
-      try {
-        const response = await fetch(SHEET_URL);
-        const text = await response.text();
-
-        const jsonString = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
-        const json = JSON.parse(jsonString);
-
-        const headers = json.table.cols.map(c => (c.label ? c.label.trim() : ''));
-
-        return json.table.rows.map(row => {
-          const entry = {};
-          row.c.forEach((cell, idx) => {
-            const key = headers[idx];
-            if (key && key !== 'Coordinates') {
-              entry[key] = (cell && cell.v !== null && cell.v !== undefined) ? cell.v : '';
-            }
-          });
-          return entry;
-        });
-      } catch (err) {
-        console.error('Failed to load Google Sheet data:', err);
-        return [];
-      }
-    }
-
-    function getRank(column, value) {
-      if (!value) return -1;
-      const cleanVal = value.toString().trim().toLowerCase();
-
-      if (column === 'Number of employees') {
-        return EMPLOYEE_RANKS[cleanVal] || 0;
-      }
-
-      if (column === 'Revenue range') {
-        return REVENUE_RANKS[cleanVal] || 0;
-      }
-
-      if (column === 'Founded year') {
-        const yr = parseInt(cleanVal, 10);
-        return isNaN(yr) ? 0 : yr;
-      }
-
-      if (column === 'Company Name') {
-        return cleanVal;
-      }
-
-      return cleanVal;
-    }
-
-    function toggleSort(column) {
-      if (currentSortColumn === column) {
-        if (currentSortOrder === 'asc') currentSortOrder = 'desc';
-        else if (currentSortOrder === 'desc') {
-          currentSortOrder = 'none';
-          currentSortColumn = null;
-        }
-      } else {
-        currentSortColumn = column;
-        currentSortOrder = 'asc';
-      }
-
-      updateSortHeaders();
-      applyFiltersAndSort();
-    }
-
-    function updateSortHeaders() {
-      const nameIcon = document.getElementById('sort-name');
-      const empIcon = document.getElementById('sort-emp');
-      const yearIcon = document.getElementById('sort-year');
-      const revIcon = document.getElementById('sort-rev');
-
-      nameIcon.textContent = '↕';
-      empIcon.textContent = '↕';
-      yearIcon.textContent = '↕';
-      revIcon.textContent = '↕';
-
-      nameIcon.parentElement.classList.remove('sort-active');
-      empIcon.parentElement.classList.remove('sort-active');
-      yearIcon.parentElement.classList.remove('sort-active');
-      revIcon.parentElement.classList.remove('sort-active');
-
-      if (currentSortOrder === 'none' || !currentSortColumn) return;
-
-      const symbol = currentSortOrder === 'asc' ? '▲' : '▼';
-
-      if (currentSortColumn === 'Company Name') {
-        nameIcon.textContent = symbol;
-        nameIcon.parentElement.classList.add('sort-active');
-      } else if (currentSortColumn === 'Number of employees') {
-        empIcon.textContent = symbol;
-        empIcon.parentElement.classList.add('sort-active');
-      } else if (currentSortColumn === 'Founded year') {
-        yearIcon.textContent = symbol;
-        yearIcon.parentElement.classList.add('sort-active');
-      } else if (currentSortColumn === 'Revenue range') {
-        revIcon.textContent = symbol;
-        revIcon.parentElement.classList.add('sort-active');
-      }
-    }
-
-    function applyFiltersAndSort() {
-      const query = document.getElementById('search-input').value.toLowerCase().trim();
-      currentPage = 1;
-
-      // 1. Search Filter
-      let results = !query
-        ? [...allCompanies]
-        : allCompanies.filter(item => {
-            return (
-              (item['Company Name'] || '').toString().toLowerCase().includes(query) ||
-              (item['Country'] || '').toString().toLowerCase().includes(query) ||
-              (item['Description'] || '').toString().toLowerCase().includes(query) ||
-              (item['Industry'] || '').toString().toLowerCase().includes(query) ||
-              (item['Sector'] || '').toString().toLowerCase().includes(query) ||
-              (item['Sub-industry'] || '').toString().toLowerCase().includes(query) ||
-              (item['Activity'] || '').toString().toLowerCase().includes(query) ||
-              (item['Region'] || '').toString().toLowerCase().includes(query)
-            );
-          });
-
-      // 2. Custom Sort
-      if (currentSortColumn && currentSortOrder !== 'none') {
-        results.sort((a, b) => {
-          if (currentSortColumn === 'Company Name') {
-            const aName = (a['Company Name'] || '').toString().trim().toLowerCase();
-            const bName = (b['Company Name'] || '').toString().trim().toLowerCase();
-
-            if (!aName && !bName) return 0;
-            if (!aName) return 1;
-            if (!bName) return -1;
-
-            const comparison = aName.localeCompare(bName);
-            return currentSortOrder === 'asc' ? comparison : comparison * -1;
-          }
-
-          const rankA = getRank(currentSortColumn, a[currentSortColumn]);
-          const rankB = getRank(currentSortColumn, b[currentSortColumn]);
-
-          if (rankA === rankB) return 0;
-          if (rankA === -1 || rankA === 0) return 1;
-          if (rankB === -1 || rankB === 0) return -1;
-
-          if (currentSortOrder === 'asc') {
-            return rankA > rankB ? 1 : -1;
-          } else {
-            return rankA < rankB ? 1 : -1;
-          }
-        });
-      }
-
-      filteredCompanies = results;
-      renderCurrentPage();
-    }
-
-    function renderCurrentPage() {
-      const tbody = document.getElementById('table-body');
-      const tableContainer = document.getElementById('table-container');
-      const countLabel = document.getElementById('record-count');
-      const pageInfo = document.getElementById('page-info');
-      const prevBtn = document.getElementById('prev-btn');
-      const nextBtn = document.getElementById('next-btn');
-
-      tbody.innerHTML = '';
-      countLabel.textContent = `${filteredCompanies.length.toLocaleString()} records`;
-
-      const totalPages = Math.ceil(filteredCompanies.length / ROWS_PER_PAGE) || 1;
-      if (currentPage > totalPages) currentPage = totalPages;
-      if (currentPage < 1) currentPage = 1;
-
-      pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
-      prevBtn.disabled = currentPage === 1;
-      nextBtn.disabled = currentPage === totalPages;
-
-      if (filteredCompanies.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="13" style="text-align: center; padding: 3rem; color: var(--text-muted);">No matching records found.</td></tr>`;
-        return;
-      }
-
-      const start = (currentPage - 1) * ROWS_PER_PAGE;
-      const end = start + ROWS_PER_PAGE;
-      const pageItems = filteredCompanies.slice(start, end);
-
-      const fragment = document.createDocumentFragment();
-
-      pageItems.forEach(item => {
-        const tr = document.createElement('tr');
-
-        const logo = item['Logo'] || '';
-        const name = item['Company Name'] || '-';
-        const country = item['Country'] || '-';
-        const desc = item['Description'] || '-';
-        const website = item['Website'] || '';
-        const employees = item['Number of employees'] || '-';
-        const founded = item['Founded year'] || '-';
-        const revenue = item['Revenue range'] || '-';
-        const activity = item['Activity'] || '-';
-        const subIndustry = item['Sub-industry'] || '-';
-        const industry = item['Industry'] || '-';
-        const sector = item['Sector'] || '-';
-        const region = item['Region'] || '-';
-
-        const safeName = escapeHtml(name);
-        const safeLogo = escapeHtml(logo);
-
-        const logoHtml = logo
-          ? `<span class="logo-cell"><img src="${safeLogo}" class="table-logo" alt="${safeName}" onerror="this.onerror=null; this.outerHTML='<span class=\'logo-fallback\'>${safeName.charAt(0) || 'C'}</span>'"><div class="logo-tooltip"><img src="${safeLogo}" alt="${safeName}" onerror="this.style.display='none'"></div></span>`
-          : `<span class="logo-fallback">${safeName.charAt(0) || 'C'}</span>`;
-
-        let websiteHtml = '<span style="color: var(--text-muted);">-</span>';
-        if (website && website !== '-') {
-          const safeWebsite = escapeHtml(website);
-          const websiteUrl = website.startsWith('http') ? website : 'https://' + website;
-          websiteHtml = `
-            <a href="${escapeHtml(websiteUrl)}" target="_blank" rel="noopener noreferrer" class="web-icon-link" title="${safeWebsite}">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                <polyline points="15 3 21 3 21 9"></polyline>
-                <line x1="10" y1="14" x2="21" y2="3"></line>
-              </svg>
-            </a>
-          `;
-        }
-
-        tr.innerHTML = `
-          <td class="col-logo">${logoHtml}</td>
-          <td class="col-name" title="${safeName}"><strong>${safeName}</strong></td>
-          <td class="col-country">${country !== '-' ? `<span class="pill">${escapeHtml(country)}</span>` : '-'}</td>
-          <td class="col-desc">${escapeHtml(desc)}</td>
-          <td class="col-web">${websiteHtml}</td>
-          <td class="col-emp">${escapeHtml(employees)}</td>
-          <td class="col-year">${escapeHtml(founded)}</td>
-          <td class="col-rev">${escapeHtml(revenue)}</td>
-          <td class="col-misc">${escapeHtml(activity)}</td>
-          <td class="col-misc">${escapeHtml(subIndustry)}</td>
-          <td class="col-misc">${escapeHtml(industry)}</td>
-          <td class="col-misc">${escapeHtml(sector)}</td>
-          <td class="col-misc">${escapeHtml(region)}</td>
-        `;
-
-        fragment.appendChild(tr);
-      });
-
-      tbody.appendChild(fragment);
-      tableContainer.scrollTop = 0;
-    }
-
-    function goToPage(page) {
-      currentPage = page;
-      renderCurrentPage();
-    }
-
-    document.addEventListener('DOMContentLoaded', async () => {
-      document.getElementById('search-input').addEventListener('input', applyFiltersAndSort);
-
-      allCompanies = await fetchDataset();
-      filteredCompanies = allCompanies;
-
-      document.getElementById('loading-state').style.display = 'none';
-      document.getElementById('table-container').style.display = 'block';
-      document.getElementById('table-footer').style.display = 'flex';
-
-      renderCurrentPage();
-    });
+    const SHEET_URL='https://docs.google.com/spreadsheets/d/1R8aekz9Tx803PiGKX9AjB_z8qUD19_JU/gviz/tq?tqx=out:json&sheet=Dataset&gid=1224566365';
+    const ROWS_PER_PAGE=1000;
+    const FILTER_COLUMNS={country:'Country',employees:'Number of employees',revenue:'Revenue range',founded:'Founded year',activity:'Activity'};
+    const EMPLOYEE_RANKS={'1-10':1,'11-50':2,'51-100':3,'101-250':4,'251-500':5,'501-1000':6,'1001-5000':7,'5001-10000':8,'10001+':9};
+    const REVENUE_RANKS={'less than $1m':1,'$1m to $10m':2,'$10m to $50m':3,'$50m to $100m':4,'$100m to $500m':5,'$500m to $1b':6,'$1b to $10b':7,'$10b to $50b':8,'$50b+':9};
+    const filters={country:'',employees:'',revenue:'',founded:'',activity:''};
+    let allCompanies=[],filteredCompanies=[],currentPage=1,currentSortColumn=null,currentSortOrder='none';
+    function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]))}
+    function normalize(value){return String(value??'').trim().toLowerCase()}
+    async function fetchDataset(){try{const response=await fetch(SHEET_URL);if(!response.ok)throw new Error(`HTTP ${response.status}`);const text=await response.text();const json=JSON.parse(text.substring(text.indexOf('{'),text.lastIndexOf('}')+1));const headers=json.table.cols.map(c=>c.label?c.label.trim():'');return json.table.rows.map(row=>{const entry={};row.c.forEach((cell,idx)=>{const key=headers[idx];if(key&&key!=='Coordinates')entry[key]=cell&&cell.v!=null?cell.v:''});return entry})}catch(err){console.error('Failed to load Google Sheet data:',err);return []}}
+    function getRank(column,value){if(!value)return -1;const clean=String(value).trim().toLowerCase();if(column==='Number of employees')return EMPLOYEE_RANKS[clean]||0;if(column==='Revenue range')return REVENUE_RANKS[clean]||0;if(column==='Founded year'){const year=parseInt(clean,10);return Number.isNaN(year)?0:year}return clean}
+    function toggleSort(column){if(currentSortColumn===column){if(currentSortOrder==='asc')currentSortOrder='desc';else if(currentSortOrder==='desc'){currentSortOrder='none';currentSortColumn=null}}else{currentSortColumn=column;currentSortOrder='asc'}updateSortHeaders();applyFiltersAndSort()}
+    function updateSortHeaders(){const ids={'Company Name':'sort-name','Number of employees':'sort-emp','Founded year':'sort-year','Revenue range':'sort-rev'};Object.entries(ids).forEach(([column,id])=>{const icon=document.getElementById(id);icon.textContent='↕';icon.parentElement.classList.remove('sort-active');if(currentSortColumn===column&&currentSortOrder!=='none'){icon.textContent=currentSortOrder==='asc'?'▲':'▼';icon.parentElement.classList.add('sort-active')}})}
+    function passesFilters(item){return Object.entries(filters).every(([key,value])=>!value||normalize(item[FILTER_COLUMNS[key]])===normalize(value))}
+    function applyFiltersAndSort(){const query=normalize(document.getElementById('search-input').value);currentPage=1;let results=allCompanies.filter(item=>passesFilters(item)&&(!query||['Company Name','Country','Description','Industry','Sector','Sub-industry','Activity','Region'].some(key=>normalize(item[key]).includes(query))));if(currentSortColumn&&currentSortOrder!=='none'){results.sort((a,b)=>{const ra=getRank(currentSortColumn,a[currentSortColumn]),rb=getRank(currentSortColumn,b[currentSortColumn]);let cmp=typeof ra==='string'?ra.localeCompare(rb):ra-rb;if(ra===-1||ra===0)return 1;if(rb===-1||rb===0)return -1;return currentSortOrder==='asc'?cmp:-cmp})}filteredCompanies=results;updateFilterBadge();renderCurrentPage()}
+    function updateFilterBadge(){const count=Object.values(filters).filter(Boolean).length;document.getElementById('filter-badge').textContent=count||''}
+    function populateFilterOptions(){Object.entries(FILTER_COLUMNS).forEach(([key,column])=>{const select=document.getElementById(`filter-${key}`);const current=filters[key];const values=[...new Set(allCompanies.map(item=>String(item[column]??'').trim()).filter(value=>value&&value!=='-'))];values.sort((a,b)=>{if(key==='founded')return Number(b)-Number(a);if(key==='employees')return (EMPLOYEE_RANKS[a.toLowerCase()]||999)-(EMPLOYEE_RANKS[b.toLowerCase()]||999);if(key==='revenue')return (REVENUE_RANKS[a.toLowerCase()]||999)-(REVENUE_RANKS[b.toLowerCase()]||999);return a.localeCompare(b)});select.replaceChildren(new Option(key==='country'?'All countries':key==='employees'?'Any number':key==='revenue'?'Any revenue':key==='founded'?'Any year':'Any activity',''));values.forEach(value=>select.add(new Option(value,value)));select.value=values.includes(current)?current:'';filters[key]=select.value})}
+    function renderCurrentPage(){const tbody=document.getElementById('table-body'),container=document.getElementById('table-container');document.getElementById('record-count').textContent=`${filteredCompanies.length.toLocaleString()} records`;const totalPages=Math.ceil(filteredCompanies.length/ROWS_PER_PAGE)||1;if(currentPage>totalPages)currentPage=totalPages;if(currentPage<1)currentPage=1;document.getElementById('page-info').textContent=`Page ${currentPage} of ${totalPages}`;document.getElementById('prev-btn').disabled=currentPage===1;document.getElementById('next-btn').disabled=currentPage===totalPages;tbody.replaceChildren();if(!filteredCompanies.length){tbody.innerHTML='<tr><td colspan="13" style="padding:3rem;color:var(--muted)">No matching records found.</td></tr>';return}const pageItems=filteredCompanies.slice((currentPage-1)*ROWS_PER_PAGE,currentPage*ROWS_PER_PAGE),fragment=document.createDocumentFragment();pageItems.forEach(item=>{const tr=document.createElement('tr');const logo=item['Logo']||'',name=item['Company Name']||'-',country=item['Country']||'-',website=item['Website']||'';const safeName=escapeHtml(name),safeLogo=escapeHtml(logo);const logoHtml=logo?`<span class="logo-cell"><img src="${safeLogo}" class="table-logo" alt="${safeName}" onerror="this.outerHTML='<span class=logo-fallback>${safeName.charAt(0)||'C'}</span>'"><span class="logo-tooltip"><img src="${safeLogo}" alt="${safeName} logo"></span></span>`:`<span class="logo-fallback">${safeName.charAt(0)||'C'}</span>`;let websiteHtml='<span style="color:var(--muted)">-</span>';if(website&&website!=='-'){const url=website.startsWith('http')?website:`https://${website}`;websiteHtml=`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="web-icon-link" title="${escapeHtml(website)}"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>`}const cell=(key,fallback='-')=>escapeHtml(item[key]||fallback);tr.innerHTML=`<td class="col-logo">${logoHtml}</td><td class="col-name" title="${safeName}"><strong>${safeName}</strong></td><td class="col-country">${country!=='-'?`<span class="pill">${escapeHtml(country)}</span>`:'-'}</td><td class="col-desc">${cell('Description')}</td><td class="col-web">${websiteHtml}</td><td class="col-emp">${cell('Number of employees')}</td><td class="col-year">${cell('Founded year')}</td><td class="col-rev">${cell('Revenue range')}</td><td class="col-misc">${cell('Activity')}</td><td class="col-misc">${cell('Sub-industry')}</td><td class="col-misc">${cell('Industry')}</td><td class="col-misc">${cell('Sector')}</td><td class="col-misc">${cell('Region')}</td>`;fragment.appendChild(tr)});tbody.appendChild(fragment);container.scrollTop=0}
+    function goToPage(page){currentPage=page;renderCurrentPage()}
+    function setupFilterMenu(){const wrap=document.getElementById('filter-wrap'),panel=document.getElementById('filter-panel'),toggle=document.getElementById('filter-toggle');function close(){panel.hidden=true;toggle.setAttribute('aria-expanded','false')}toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden))});document.getElementById('filter-close').addEventListener('click',close);document.addEventListener('click',event=>{if(!wrap.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});Object.keys(filters).forEach(key=>document.getElementById(`filter-${key}`).addEventListener('change',event=>{filters[key]=event.target.value;applyFiltersAndSort()}));document.getElementById('clear-filters').addEventListener('click',()=>{Object.keys(filters).forEach(key=>{filters[key]='';document.getElementById(`filter-${key}`).value='' });applyFiltersAndSort()})}
+    document.addEventListener('DOMContentLoaded',async()=>{document.getElementById('search-input').addEventListener('input',applyFiltersAndSort);document.querySelectorAll('th.sortable').forEach(header=>header.addEventListener('click',()=>toggleSort(header.dataset.sort)));document.getElementById('prev-btn').addEventListener('click',()=>goToPage(currentPage-1));document.getElementById('next-btn').addEventListener('click',()=>goToPage(currentPage+1));setupFilterMenu();allCompanies=await fetchDataset();populateFilterOptions();document.getElementById('loading-state').style.display='none';document.getElementById('table-container').style.display='block';document.getElementById('table-footer').style.display='flex';applyFiltersAndSort()});
   </script>
 </body>
 </html>
