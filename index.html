@@ -74,6 +74,7 @@
         <div class="filter-panel" id="filter-panel" hidden>
           <div class="filter-heading"><strong>Filter companies</strong><button type="button" id="filter-close" aria-label="Close filters">×</button></div>
           <div class="filter-field">Country<details><summary id="summary-country" aria-label="Country: All countries">All countries</summary><div class="filter-options" id="filter-country" role="group" aria-label="Country"></div></details></div>
+          <div class="filter-field">Region<details><summary id="summary-region" aria-label="Region: All regions">All regions</summary><div class="filter-options" id="filter-region" role="group" aria-label="Region"></div></details></div>
           <div class="filter-field">Number of employees<details><summary id="summary-employees" aria-label="Number of employees: Any number">Any number</summary><div class="filter-options" id="filter-employees" role="group" aria-label="Number of employees"></div></details></div>
           <div class="filter-field">Revenue<details><summary id="summary-revenue" aria-label="Revenue: Any revenue">Any revenue</summary><div class="filter-options" id="filter-revenue" role="group" aria-label="Revenue"></div></details></div>
           <div class="filter-field">Founded year<details><summary id="summary-founded" aria-label="Founded year: Any year">Any year</summary><div class="filter-options" id="filter-founded" role="group" aria-label="Founded year"></div></details></div>
@@ -95,11 +96,11 @@
   <script>
     const SHEET_URL='https://docs.google.com/spreadsheets/d/1R8aekz9Tx803PiGKX9AjB_z8qUD19_JU/gviz/tq?tqx=out:json&sheet=Dataset&gid=1224566365';
     const ROWS_PER_PAGE=1000;
-    const FILTER_COLUMNS={country:'Country',employees:'Number of employees',revenue:'Revenue range',founded:'Founded year',activity:'Activity'};
+    const FILTER_COLUMNS={country:'Country',region:'Region',employees:'Number of employees',revenue:'Revenue range',founded:'Founded year',activity:'Activity'};
     const EMPLOYEE_RANKS={'1-10':1,'11-50':2,'51-100':3,'101-250':4,'251-500':5,'501-1000':6,'1001-5000':7,'5001-10000':8,'10001+':9};
     const REVENUE_RANKS={'less than $1m':1,'$1m to $10m':2,'$10m to $50m':3,'$50m to $100m':4,'$100m to $500m':5,'$500m to $1b':6,'$1b to $10b':7,'$10b to $50b':8,'$50b+':9};
-    const FILTER_DEFAULTS={country:'All countries',employees:'Any number',revenue:'Any revenue',founded:'Any year',activity:'Any activity'};
-    const filters={country:new Set(),employees:new Set(),revenue:new Set(),founded:new Set(),activity:new Set()};
+    const FILTER_DEFAULTS={country:'All countries',region:'All regions',employees:'Any number',revenue:'Any revenue',founded:'Any year',activity:'Any activity'};
+    const filters={country:new Set(),region:new Set(),employees:new Set(),revenue:new Set(),founded:new Set(),activity:new Set()};
     let allCompanies=[],filteredCompanies=[],currentPage=1,currentSortColumn=null,currentSortOrder='none';
     function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]))}
     function normalize(value){return String(value??'').trim().toLowerCase()}
