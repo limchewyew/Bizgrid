@@ -9,7 +9,9 @@
     *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
     body{background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100vh;overflow:hidden}
     header{padding:.45rem 1.5rem;border-bottom:1px solid var(--border);background:rgba(15,17,23,.96);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-shrink:0;position:relative;z-index:20}
-    .brand-logo{display:block;width:190px;max-width:40vw;height:auto}
+    .brand{font-family:Helvetica,Arial,sans-serif;font-size:1.7rem;font-weight:700;line-height:1;text-transform:uppercase;letter-spacing:-.055em;white-space:nowrap}
+    .brand-blue{color:#2563eb}
+    .brand-cyan{color:#06b6d4}
     .controls{display:flex;gap:.75rem;align-items:center;flex:1;max-width:760px;position:relative}
     .filter-wrap{position:relative;flex:0 0 auto}
     .filter-button{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem .85rem;background:#232733;border:1px solid var(--border);border-radius:6px;color:#fff;font-size:.85rem;cursor:pointer;white-space:nowrap}
@@ -59,7 +61,7 @@
 </head>
 <body>
   <header>
-    <img class="brand-logo" src="assets/bizgrid-logo.png" alt="Bizgrid" />
+    <div class="brand"><span class="brand-blue">BIZ</span><span class="brand-cyan">GRID</span></div>
     <div class="controls">
       <div class="filter-wrap" id="filter-wrap">
         <button type="button" class="filter-button" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">
