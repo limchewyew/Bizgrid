@@ -13,6 +13,18 @@
     .brand{font-family:Helvetica,Arial,sans-serif;font-size:1.7rem;font-weight:700;line-height:1;text-transform:uppercase;letter-spacing:-.055em;white-space:nowrap}
     .brand-blue{color:#2563eb}
     .brand-cyan{color:#06b6d4}
+    .brand-group{display:flex;align-items:center;gap:.8rem;position:relative}
+    .menu-toggle{display:inline-grid;place-items:center;width:42px;height:42px;background:#232733;border:1px solid var(--border);border-radius:6px;color:#fff;cursor:pointer}
+    .menu-toggle:hover,.menu-toggle[aria-expanded=true]{background:#2c3241;border-color:#53617c}
+    .menu-toggle:focus-visible,.menu-option:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .menu-toggle svg{width:18px;height:18px;stroke:currentColor}
+    .navigation-menu{position:absolute;top:calc(100% + 10px);left:0;width:220px;padding:.4rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 16px 38px #0009;display:grid;gap:.2rem;z-index:50}
+    .navigation-menu[hidden]{display:none}
+    .menu-option{display:flex;align-items:center;justify-content:space-between;width:100%;padding:.65rem .7rem;border:0;border-radius:5px;background:transparent;color:var(--text);font-size:.86rem;text-align:left;text-decoration:none;cursor:pointer}
+    .menu-option[aria-current=page]{background:#232733;color:#93c5fd}
+    .menu-option:hover:not(:disabled){background:#2c3241}
+    .menu-option:disabled{color:var(--muted);cursor:not-allowed}
+    .menu-status{font-size:.68rem;color:var(--muted)}
     .controls{display:flex;gap:.75rem;align-items:center;flex:1;max-width:760px;position:relative}
     .filter-wrap{position:relative;flex:0 0 auto}
     .filter-button{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem .85rem;background:#232733;border:1px solid var(--border);border-radius:6px;color:#fff;font-size:.85rem;cursor:pointer;white-space:nowrap}
@@ -73,7 +85,16 @@
 </head>
 <body>
   <header>
-    <div class="brand"><span class="brand-blue">BIZ</span><span class="brand-cyan">GRID</span></div>
+    <div class="brand-group">
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navigation-menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="brand"><span class="brand-blue">BIZ</span><span class="brand-cyan">GRID</span></div>
+      <nav class="navigation-menu" id="navigation-menu" aria-label="Main navigation" hidden>
+        <a class="menu-option" href="./" aria-current="page">Database <span class="menu-status">Current</span></a>
+        <button type="button" class="menu-option" disabled aria-disabled="true">Tierlist Maker <span class="menu-status">Coming soon</span></button>
+      </nav>
+    </div>
     <div class="controls">
       <div class="filter-wrap" id="filter-wrap">
         <button type="button" class="filter-button" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">
@@ -146,8 +167,9 @@
       });
       updateTableWidth();
     }
+    function setupNavigationMenu(){const wrap=document.querySelector('.brand-group'),panel=document.getElementById('navigation-menu'),toggle=document.getElementById('menu-toggle');function close(){panel.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open navigation menu')}toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;const expanded=!panel.hidden;toggle.setAttribute('aria-expanded',String(expanded));toggle.setAttribute('aria-label',`${expanded?'Close':'Open'} navigation menu`)});document.addEventListener('click',event=>{if(!wrap.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()})}
     function setupFilterMenu(){const wrap=document.getElementById('filter-wrap'),panel=document.getElementById('filter-panel'),toggle=document.getElementById('filter-toggle');function close(){panel.hidden=true;toggle.setAttribute('aria-expanded','false')}toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden))});document.getElementById('filter-close').addEventListener('click',close);document.addEventListener('click',event=>{if(!wrap.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});Object.keys(filters).forEach(key=>document.getElementById(`filter-${key}`).addEventListener('change',event=>{const input=event.target,value=normalize(input.value);if(input.checked)filters[key].add(value);else filters[key].delete(value);updateFilterSummary(key);applyFiltersAndSort()}));document.querySelectorAll('.year-range input').forEach(input=>input.addEventListener('input',applyFiltersAndSort));document.getElementById('clear-filters').addEventListener('click',()=>{Object.keys(filters).forEach(key=>{filters[key].clear();document.querySelectorAll(`#filter-${key} input`).forEach(input=>{input.checked=false});updateFilterSummary(key)});document.querySelectorAll('.year-range input').forEach(input=>{input.value=''});applyFiltersAndSort()})}
-    document.addEventListener('DOMContentLoaded',async()=>{document.getElementById('search-input').addEventListener('input',applyFiltersAndSort);document.querySelectorAll('th.sortable').forEach(header=>header.addEventListener('click',()=>toggleSort(header.dataset.sort)));document.getElementById('prev-btn').addEventListener('click',()=>goToPage(currentPage-1));document.getElementById('next-btn').addEventListener('click',()=>goToPage(currentPage+1));setupFilterMenu();updateSortHeaders();allCompanies=await fetchDataset();populateFilterOptions();document.getElementById('loading-state').style.display='none';document.getElementById('table-container').style.display='block';document.getElementById('table-footer').style.display='flex';applyFiltersAndSort();setupColumnResizing()});
+    document.addEventListener('DOMContentLoaded',async()=>{document.getElementById('search-input').addEventListener('input',applyFiltersAndSort);document.querySelectorAll('th.sortable').forEach(header=>header.addEventListener('click',()=>toggleSort(header.dataset.sort)));document.getElementById('prev-btn').addEventListener('click',()=>goToPage(currentPage-1));document.getElementById('next-btn').addEventListener('click',()=>goToPage(currentPage+1));setupNavigationMenu();setupFilterMenu();updateSortHeaders();allCompanies=await fetchDataset();populateFilterOptions();document.getElementById('loading-state').style.display='none';document.getElementById('table-container').style.display='block';document.getElementById('table-footer').style.display='flex';applyFiltersAndSort();setupColumnResizing()});
   </script>
 </body>
 </html>
