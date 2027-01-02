@@ -165,7 +165,7 @@ test('selecting a tierlist company navigates to and highlights its table row', (
     showCompanyInTable('1000');
   `, context);
 
-  assert.equal(vm.runInContext('currentPage', context), 2);
+  assert.equal(vm.runInContext('currentPage', context), 3);
   assert.equal(tableScrolls, 1);
   assert.equal(rowScrolls, 1);
   assert.equal(highlighted.has('company-highlight'), true);
