@@ -46,9 +46,20 @@ test('navigation menu opens and closes and links to the tierlist', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   const documentListeners = {};
+  const windowListeners = {};
   const toggleListeners = {};
   const attributes = {};
-  const panel = { hidden: true, querySelectorAll() { return []; } };
+  const links = ['database-nav', 'tierlist-nav'].map((id, index) => ({
+    id,
+    hash: index ? '#tierlist' : '#database',
+    attributes: {},
+    listeners: {},
+    addEventListener(type, listener) { this.listeners[type] = listener; },
+    removeAttribute(name) { delete this.attributes[name]; },
+    setAttribute(name, value) { this.attributes[name] = value; }
+  }));
+  const main = { dataset: {} };
+  const panel = { hidden: true, querySelectorAll() { return links; } };
   const toggle = {
     addEventListener(type, listener) { toggleListeners[type] = listener; },
     setAttribute(name, value) { attributes[name] = value; }
@@ -56,10 +67,12 @@ test('navigation menu opens and closes and links to the tierlist', () => {
   const wrap = { contains(target) { return target === 'inside'; } };
   const context = vm.createContext({
     document: {
-      querySelector() { return wrap; },
+      querySelector(selector) { return selector === 'main' ? main : wrap; },
       getElementById() { return panel; },
       addEventListener(type, listener) { documentListeners[type] = listener; }
-    }
+    },
+    location: { hash: '' },
+    window: { addEventListener(type, listener) { windowListeners[type] = listener; } }
   });
   context.document.getElementById = id => id === 'navigation-menu' ? panel : toggle;
   vm.runInContext(script, context);
@@ -67,6 +80,8 @@ test('navigation menu opens and closes and links to the tierlist', () => {
   vm.runInContext('setupTierListKeyboard = () => {}', context);
   vm.runInContext('setupTableDropStyles = () => {}', context);
   vm.runInContext('setupNavigationMenu()', context);
+  assert.equal(main.dataset.view, 'database');
+  assert.equal(links[0].attributes['aria-current'], 'page');
 
   toggleListeners.click();
   assert.equal(panel.hidden, false);
@@ -81,7 +96,18 @@ test('navigation menu opens and closes and links to the tierlist', () => {
   toggleListeners.click();
   documentListeners.click({ target: 'outside' });
   assert.equal(panel.hidden, true);
+  links[1].listeners.click();
+  assert.equal(main.dataset.view, 'tierlist');
+  assert.equal(links[1].attributes['aria-current'], 'page');
+  links[0].listeners.click();
+  assert.equal(main.dataset.view, 'database');
+  assert.equal(links[0].attributes['aria-current'], 'page');
+  context.location.hash = '#tierlist';
+  windowListeners.hashchange();
+  assert.equal(main.dataset.view, 'tierlist');
+  assert.equal(links[1].attributes['aria-current'], 'page');
   assert.match(html, /<a class="menu-option" id="tierlist-nav" href="#tierlist">Tierlist Maker<\/a>/);
+  assert.match(html, /main\[data-view="database"\] \.tierlist-section\{display:none\}/);
 });
 
 test('tierlist assignments move between tiers and can be removed', () => {
