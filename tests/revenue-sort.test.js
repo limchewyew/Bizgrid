@@ -129,3 +129,45 @@ test('tierlist assignments move between tiers and can be removed', () => {
   assert.equal(vm.runInContext('setCompanyTier("0", "Z")', context), false);
   assert.equal(vm.runInContext('setCompanyTier("missing", "A")', context), false);
 });
+
+test('selecting a tierlist company navigates to and highlights its table row', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const highlighted = new Set();
+  let tableScrolls = 0;
+  let rowScrolls = 0;
+  const row = {
+    dataset: { companyId: '1000' },
+    classList: {
+      add(name) { highlighted.add(name); },
+      remove(name) { highlighted.delete(name); }
+    },
+    scrollIntoView() { rowScrolls += 1; },
+    get offsetWidth() { return 1; }
+  };
+  const status = { textContent: '' };
+  const context = vm.createContext({
+    document: {
+      addEventListener() {},
+      getElementById(id) {
+        if (id === 'tierlist-status') return status;
+        if (id === 'table-container') return { scrollIntoView() { tableScrolls += 1; } };
+        return {};
+      },
+      querySelectorAll() { return [row]; }
+    }
+  });
+  vm.runInContext(script, context);
+  vm.runInContext(`
+    companyById.set('1000', { 'Company Name': 'Example Co' });
+    filteredCompanies = Array.from({ length: 1001 }, (_, index) => ({ _tierId: String(index) }));
+    renderCurrentPage = () => {};
+    showCompanyInTable('1000');
+  `, context);
+
+  assert.equal(vm.runInContext('currentPage', context), 2);
+  assert.equal(tableScrolls, 1);
+  assert.equal(rowScrolls, 1);
+  assert.equal(highlighted.has('company-highlight'), true);
+  assert.equal(status.textContent, 'Showing details for Example Co in the table.');
+});
