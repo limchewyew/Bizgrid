@@ -42,13 +42,13 @@ test('revenue header sorts the requested ranges in both directions, with unknown
   assert.deepEqual(sortedRanges(), [...ranges, '', '-']);
 });
 
-test('navigation menu opens and closes, while Tierlist Maker remains disabled', () => {
+test('navigation menu opens and closes and links to the tierlist', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   const documentListeners = {};
   const toggleListeners = {};
   const attributes = {};
-  const panel = { hidden: true };
+  const panel = { hidden: true, querySelectorAll() { return []; } };
   const toggle = {
     addEventListener(type, listener) { toggleListeners[type] = listener; },
     setAttribute(name, value) { attributes[name] = value; }
@@ -63,6 +63,9 @@ test('navigation menu opens and closes, while Tierlist Maker remains disabled', 
   });
   context.document.getElementById = id => id === 'navigation-menu' ? panel : toggle;
   vm.runInContext(script, context);
+  vm.runInContext('setupTierList = () => {}', context);
+  vm.runInContext('setupTierListKeyboard = () => {}', context);
+  vm.runInContext('setupTableDropStyles = () => {}', context);
   vm.runInContext('setupNavigationMenu()', context);
 
   toggleListeners.click();
@@ -78,5 +81,25 @@ test('navigation menu opens and closes, while Tierlist Maker remains disabled', 
   toggleListeners.click();
   documentListeners.click({ target: 'outside' });
   assert.equal(panel.hidden, true);
-  assert.match(html, /<button[^>]*class="menu-option"[^>]*disabled[^>]*>Tierlist Maker/);
+  assert.match(html, /<a class="menu-option" id="tierlist-nav" href="#tierlist">Tierlist Maker<\/a>/);
+});
+
+test('tierlist assignments move between tiers and can be removed', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const context = vm.createContext({ document: { addEventListener() {} } });
+  vm.runInContext(script, context);
+  vm.runInContext(`
+    companyById.set('0', { 'Company Name': 'Example Co' });
+    renderTierList = () => {};
+  `, context);
+
+  assert.equal(vm.runInContext('setCompanyTier("0", "S")', context), true);
+  assert.equal(vm.runInContext('tierAssignments.get("0")', context), 'S');
+  assert.equal(vm.runInContext('setCompanyTier("0", "B")', context), true);
+  assert.equal(vm.runInContext('tierAssignments.get("0")', context), 'B');
+  assert.equal(vm.runInContext('setCompanyTier("0", null)', context), true);
+  assert.equal(vm.runInContext('tierAssignments.has("0")', context), false);
+  assert.equal(vm.runInContext('setCompanyTier("0", "Z")', context), false);
+  assert.equal(vm.runInContext('setCompanyTier("missing", "A")', context), false);
 });
